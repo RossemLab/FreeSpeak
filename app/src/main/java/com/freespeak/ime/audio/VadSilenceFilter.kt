@@ -1,15 +1,27 @@
 package com.freespeak.ime.audio
 
 /**
+ * A natural speech pause inside [FilteredAudioResult.samples].
+ * [sampleIndex] is the midpoint of the retained pause in the filtered buffer, and
+ * [originalDurationFrames] is the pre-compression silence length in 512-sample (32ms) frames.
+ */
+data class AudioPause(
+    val sampleIndex: Int,
+    val originalDurationFrames: Int,
+)
+
+/**
  * Result of a complete user-controlled recording session after VAD silence filtering.
- * Note: Never splits sentences into multiple segments — [samples] is always a single contiguous
- * 16kHz mono float buffer preserving natural clause pauses so the ASR model outputs full punctuation.
+ * [samples] is a single contiguous 16kHz mono float buffer preserving natural clause pauses
+ * so the ASR model outputs full punctuation. [pauses] records natural pause boundaries for
+ * optional long-audio chunking.
  */
 data class FilteredAudioResult(
     val samples: FloatArray,
     val hasVoiceActivity: Boolean,
     val rawDurationMs: Long,
     val speechDurationMs: Long,
+    val pauses: List<AudioPause> = emptyList(),
 )
 
 /**
@@ -32,6 +44,7 @@ class VadSilenceFilter(
     private val preRollRing = ArrayDeque<FloatArray>(preRollFrames + 1)
     private val retainedChunks = ArrayList<FloatArray>(256)
     private val trailingSilenceBuffer = ArrayList<FloatArray>(maxRetainedSilenceFrames + 1)
+    private val recordedPauses = ArrayList<AudioPause>(32)
 
     private var totalFrames = 0
     private var voicedFrames = 0
@@ -47,6 +60,7 @@ class VadSilenceFilter(
         preRollRing.clear()
         retainedChunks.clear()
         trailingSilenceBuffer.clear()
+        recordedPauses.clear()
         totalFrames = 0
         voicedFrames = 0
         speechStarted = false
@@ -94,8 +108,19 @@ class VadSilenceFilter(
                 }
             } else if (trailingSilenceBuffer.isNotEmpty()) {
                 // Speech resumed: flush up to maxRetainedSilenceFrames (~448ms) of natural pause
+                val pauseStartFrame = retainedChunks.size
+                val retainedPauseFrames = trailingSilenceBuffer.size
                 retainedChunks.addAll(trailingSilenceBuffer)
                 trailingSilenceBuffer.clear()
+                if (consecutiveSilenceFrames >= MIN_PAUSE_FRAMES) {
+                    val midpointFrame = pauseStartFrame + retainedPauseFrames / 2
+                    recordedPauses.add(
+                        AudioPause(
+                            sampleIndex = midpointFrame * CHUNK_SIZE,
+                            originalDurationFrames = consecutiveSilenceFrames,
+                        )
+                    )
+                }
             }
             consecutiveSilenceFrames = 0
             retainedChunks.add(frame)
@@ -157,11 +182,13 @@ class VadSilenceFilter(
             hasVoiceActivity = output.isNotEmpty(),
             rawDurationMs = rawDurationMs,
             speechDurationMs = speechDurationMs,
+            pauses = recordedPauses.toList(),
         )
     }
 
     companion object {
         const val CHUNK_SIZE = 512
         const val SAMPLE_RATE = 16000
+        private const val MIN_PAUSE_FRAMES = 2 // ~64ms minimum silence to record as a split candidate
     }
 }

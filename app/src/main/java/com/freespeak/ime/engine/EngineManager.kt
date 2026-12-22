@@ -1,5 +1,7 @@
 package com.freespeak.ime.engine
 
+import com.freespeak.ime.audio.AudioChunker
+import com.freespeak.ime.audio.AudioPause
 import com.freespeak.ime.engine.canary.CanaryEngine
 import com.freespeak.ime.engine.canary.CanaryGgufEngine
 import com.freespeak.ime.engine.fluid.FluidSpeechEngine
@@ -15,7 +17,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -103,6 +107,7 @@ class EngineManager(
         pcm16k: FloatArray,
         preferredModelId: String,
         options: AsrInferenceOptions,
+        pauses: List<AudioPause> = emptyList(),
     ): Result<AsrTranscriptionResult> {
         val manifest = ensureModelLoaded(preferredModelId, options.numThreads).getOrElse {
             return Result.failure(it)
@@ -114,7 +119,7 @@ class EngineManager(
                     ?: return@withContext Result.failure(IllegalStateException("Engine not ready"))
                 _status.value = EngineRuntimeStatus.Transcribing(manifest.name)
                 val effectiveOptions = options.forModel(manifest)
-                val res = eng.transcribe(pcm16k, effectiveOptions).mapCatching { result ->
+                val res = transcribeChunks(eng, manifest, pcm16k, pauses, effectiveOptions).mapCatching { result ->
                     val explicitLanguageHint = effectiveOptions.language.takeUnless { it == "auto" }
                     val outputLanguage = if (manifest.engineType == EngineType.CANARY_ONNX || manifest.engineType == EngineType.CANARY_GGUF) {
                         val source = com.freespeak.ime.model.CanaryLanguages.source(manifest, effectiveOptions.language)
@@ -153,6 +158,74 @@ class EngineManager(
                 }
                 res
             }
+        }
+    }
+
+    companion object {
+        internal suspend fun transcribeChunks(
+            engine: AsrEngine,
+            manifest: ModelManifest,
+            pcm16k: FloatArray,
+            pauses: List<AudioPause>,
+            options: AsrInferenceOptions,
+        ): Result<AsrTranscriptionResult> {
+            if (pcm16k.isEmpty()) return Result.success(AsrTranscriptionResult(""))
+            val maxSamples = AudioChunker.maxChunkSamples(manifest)
+            val initialChunks = AudioChunker.split(pcm16k, pauses, maxChunkSamples = maxSamples)
+
+            val queue = ArrayDeque<FloatArray>(initialChunks)
+            val texts = ArrayList<String>(initialChunks.size)
+            val detectedLanguages = ArrayList<String>(initialChunks.size)
+            var totalInferenceMs = 0L
+            var anyOutputLimited = false
+            var singlePassShortcut = initialChunks.size == 1
+
+            while (queue.isNotEmpty()) {
+                currentCoroutineContext().ensureActive()
+                val chunk = queue.removeFirst()
+                val chunkRes = engine.transcribe(chunk, options)
+                if (chunkRes.isFailure) {
+                    val err = chunkRes.exceptionOrNull()
+                    if (err is AsrInputTooLongException) {
+                        val halves = AudioChunker.bisectAtLowestEnergy(chunk)
+                        if (halves != null) {
+                            singlePassShortcut = false
+                            queue.addFirst(halves.second)
+                            queue.addFirst(halves.first)
+                            continue
+                        }
+                    }
+                    return Result.failure(err ?: IllegalStateException("Transcription failed"))
+                }
+                if (singlePassShortcut) {
+                    return chunkRes
+                }
+                val value = chunkRes.getOrThrow()
+                totalInferenceMs += value.inferenceTimeMs
+                if (value.outputLimited) anyOutputLimited = true
+                val trimmed = value.text.trim()
+                if (trimmed.isNotEmpty()) {
+                    texts.add(trimmed)
+                    value.detectedLanguage?.takeIf { it.isNotBlank() && it != "auto" }?.let {
+                        detectedLanguages.add(it)
+                    }
+                }
+            }
+
+            val primaryLang = detectedLanguages
+                .groupingBy { it }
+                .eachCount()
+                .maxByOrNull { it.value }
+                ?.key
+
+            return Result.success(
+                AsrTranscriptionResult(
+                    text = AudioChunker.joinTranscripts(texts),
+                    detectedLanguage = primaryLang,
+                    inferenceTimeMs = totalInferenceMs,
+                    outputLimited = anyOutputLimited,
+                )
+            )
         }
     }
 

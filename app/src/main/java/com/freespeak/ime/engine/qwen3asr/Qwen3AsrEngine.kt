@@ -9,6 +9,7 @@ import com.freespeak.engine.qwen3asr.Qwen3AsrNative
 import com.freespeak.engine.qwen3asr.QwenBpeTokenizer
 import com.freespeak.ime.engine.AsrEngine
 import com.freespeak.ime.engine.AsrInferenceOptions
+import com.freespeak.ime.engine.AsrInputTooLongException
 import com.freespeak.ime.engine.AsrTranscriptionResult
 import com.freespeak.ime.model.EngineType
 import com.freespeak.ime.model.ModelManifest
@@ -223,13 +224,12 @@ class Qwen3AsrEngine : AsrEngine {
         } else {
             (promptIds.size + adaptiveMaxNew + 8).coerceAtMost(contextLimit ?: 1024)
         }
-        if (contextLimit != null) {
-            require(promptIds.size < minOf(runtimeMaxLen, contextLimit)) {
-                "Recording exceeds the model's audio context. Try a shorter recording."
-            }
+        val effectiveLimit = minOf(runtimeMaxLen, contextLimit ?: runtimeMaxLen)
+        if (promptIds.size >= effectiveLimit) {
+            throw AsrInputTooLongException()
         }
 
-        val maxNew = adaptiveMaxNew.coerceAtMost((minOf(runtimeMaxLen, contextLimit ?: runtimeMaxLen) - promptIds.size - 1).coerceAtLeast(1))
+        val maxNew = adaptiveMaxNew.coerceAtMost((effectiveLimit - promptIds.size - 1).coerceAtLeast(1))
 
         // Step 4: Allocate KV caches 100% off-heap in DirectByteBuffers & wrap ONCE into OnnxTensors
         val stridePerPos = kvHeads * headDim
@@ -248,6 +248,7 @@ class Qwen3AsrEngine : AsrEngine {
         val kvDeltaOnlyOutputs = allDecOutputs.filterTo(LinkedHashSet()) { it != "logits" }
 
         val generatedIds = ArrayList<Int>(maxNew)
+        var endedByStopToken = false
 
         try {
             val audioFeatTensor = OnnxTensor.createTensor(
@@ -333,6 +334,7 @@ class Qwen3AsrEngine : AsrEngine {
                 )
 
                 if (nextToken < 0 || nextToken == eosId || nextToken == eotId) {
+                    endedByStopToken = true
                     break
                 }
                 generatedIds.add(nextToken)
@@ -349,6 +351,7 @@ class Qwen3AsrEngine : AsrEngine {
             text = decoded.text,
             detectedLanguage = decoded.detectedLanguage ?: options.language.takeIf { it != "auto" },
             inferenceTimeMs = elapsed,
+            outputLimited = !endedByStopToken && generatedIds.isNotEmpty(),
         )
     }
 

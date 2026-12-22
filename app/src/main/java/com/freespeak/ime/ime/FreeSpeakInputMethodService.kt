@@ -611,7 +611,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
                     itnEnabled = settingsSnapshot.itnEnabled,
                     removeFillerWordsEnabled = settingsSnapshot.removeFillerWordsEnabled,
                     preferredLanguages = settingsSnapshot.preferredLanguages,
-                )
+                ),
+                pauses = audioResult.pauses,
             )
 
             isTranscribingNow = false

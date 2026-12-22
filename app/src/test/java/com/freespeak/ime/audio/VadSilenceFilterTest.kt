@@ -56,5 +56,10 @@ class VadSilenceFilterTest {
         val actualFrames = result.samples.size / 512
         assertEquals(44, actualFrames)
         assertTrue("Filtered audio must be shorter than raw audio", result.speechDurationMs < result.rawDurationMs)
+
+        // Pause midpoint should be at frame 4 + 12 + 10/2 = 21, with pre-compression duration = 40 frames
+        assertEquals(1, result.pauses.size)
+        assertEquals(21 * 512, result.pauses[0].sampleIndex)
+        assertEquals(40, result.pauses[0].originalDurationFrames)
     }
 }
