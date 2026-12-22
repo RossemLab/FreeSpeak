@@ -80,20 +80,6 @@ private fun toggleRow(
     )
 }
 
-/** Compact readout for the collapsed model row in Settings, e.g. "中文 · 2/3". */
-@Composable
-internal fun modelOptionSummary(model: ModelManifest, settings: UserSettings): String {
-    val specs = ModelOptions.specsFor(model, settings)
-    val values = settings.optionsFor(model)
-    val autoLabel = stringResource(R.string.pref_lang_auto_mixed)
-    val sameAsSourceLabel = stringResource(R.string.canary_same_as_source)
-    val choices = specs.filterIsInstance<ChoiceModelOption>()
-        .map { ModelOptions.labelFor(it, values.choice(it), autoLabel, sameAsSourceLabel) }
-    val toggles = specs.filterIsInstance<ToggleModelOption>()
-    val toggleSummary = toggles.takeIf { it.isNotEmpty() }?.let { t -> "${t.count { values.bool(it) }}/${t.size}" }
-    return (choices + listOfNotNull(toggleSummary)).joinToString(" · ")
-}
-
 @Composable
 internal fun ModelSettingsScreen(
     model: ModelManifest,

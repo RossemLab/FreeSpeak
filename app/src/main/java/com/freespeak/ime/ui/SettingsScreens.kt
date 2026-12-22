@@ -121,7 +121,9 @@ internal fun SubPageScaffold(
         TopAppBar(
             title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = {
-                IconAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack)
+                if (!inSheet) {
+                    IconAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack)
+                }
             },
             actions = { actions() },
             windowInsets = if (inSheet) WindowInsets(0) else TopAppBarDefaults.windowInsets,
@@ -234,6 +236,7 @@ private fun monoSliderColors() = SliderDefaults.colors(
 internal fun SettingsScreen(
     settings: UserSettings,
     activeModel: ModelManifest?,
+    modelOptionHandlers: ModelOptionHandlers,
     imeStatus: SystemImeStatus,
     contentPadding: PaddingValues,
     onNavigate: (SettingsSubPage) -> Unit,
@@ -259,10 +262,7 @@ internal fun SettingsScreen(
 
         if (activeModel != null && hasModelOptions(activeModel, settings)) {
             SectionLabel(stringResource(R.string.label_model))
-            val summary = modelOptionSummary(activeModel, settings)
-            RowGroup(rows = listOf {
-                ValueRow(activeModel.name, summary, onClick = { onNavigate(SettingsSubPage.MODEL_SETTINGS) })
-            })
+            RowGroup(rows = modelOptionRows(activeModel, settings, modelOptionHandlers))
         }
 
         SectionLabel(stringResource(R.string.section_output_processing))

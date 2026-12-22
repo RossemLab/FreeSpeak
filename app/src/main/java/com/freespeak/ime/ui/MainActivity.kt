@@ -287,6 +287,7 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                         MainTab.SETTINGS -> SettingsScreen(
                             settings = settings,
                             activeModel = activeItem?.manifest,
+                            modelOptionHandlers = modelOptionHandlers,
                             imeStatus = imeStatus,
                             contentPadding = padding,
                             onNavigate = { subPage = it },
@@ -317,13 +318,7 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                 subPage?.let { page ->
                     SettingsActionSheet(onDismiss = { subPage = null }) { closeSheet ->
                         key(page) {
-                            subPageContent(page) {
-                                if (page == SettingsSubPage.MODEL_CHOICE && choiceReturn != null) {
-                                    subPage = choiceReturn
-                                } else {
-                                    closeSheet()
-                                }
-                            }
+                            subPageContent(page, closeSheet)
                         }
                     }
                 }
