@@ -80,6 +80,7 @@ data class UserSettings(
     val preferredLanguages: Set<String> = SupportedLanguages.defaultPreferredForLocale(),
     val selectedLanguage: String = "auto",
     val interactionMode: RecordInteractionMode = RecordInteractionMode.HYBRID,
+    val recordingHapticsEnabled: Boolean = true,
     val vadFilterEnabled: Boolean = true,
     val vadThreshold: Float = 0.45f,
     val cpuThreads: Int = defaultCpuThreads(),
@@ -180,6 +181,7 @@ class AppPreferencesRepository(private val context: Context) {
             selectedLanguage = prefs[KEY_SELECTED_LANGUAGE] ?: "auto",
             interactionMode = RecordInteractionMode.entries.find { it.name == modeName }
                 ?: RecordInteractionMode.HYBRID,
+            recordingHapticsEnabled = prefs[KEY_RECORDING_HAPTICS] ?: true,
             vadFilterEnabled = prefs[KEY_VAD_ENABLED] ?: true,
             vadThreshold = (prefs[KEY_VAD_THRESHOLD] ?: 0.45f).coerceIn(0.15f, 0.85f),
             cpuThreads = (prefs[KEY_CPU_THREADS] ?: UserSettings.defaultCpuThreads()).coerceIn(1, 8),
@@ -235,6 +237,10 @@ class AppPreferencesRepository(private val context: Context) {
 
     suspend fun setInteractionMode(mode: RecordInteractionMode) {
         context.dataStore.edit { it[KEY_INTERACTION_MODE] = mode.name }
+    }
+
+    suspend fun setRecordingHapticsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_RECORDING_HAPTICS] = enabled }
     }
 
     suspend fun setVadFilterEnabled(enabled: Boolean) {
@@ -337,6 +343,7 @@ class AppPreferencesRepository(private val context: Context) {
         private val KEY_PREFERRED_LANGUAGES = stringSetPreferencesKey("preferred_languages")
         private val KEY_SELECTED_LANGUAGE = stringPreferencesKey("selected_language")
         private val KEY_INTERACTION_MODE = stringPreferencesKey("interaction_mode")
+        private val KEY_RECORDING_HAPTICS = booleanPreferencesKey("recording_haptics_enabled")
         private val KEY_VAD_ENABLED = booleanPreferencesKey("vad_filter_enabled")
         private val KEY_VAD_THRESHOLD = floatPreferencesKey("vad_threshold")
         private val KEY_CPU_THREADS = intPreferencesKey("cpu_threads")

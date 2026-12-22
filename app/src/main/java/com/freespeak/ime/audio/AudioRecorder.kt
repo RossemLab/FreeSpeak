@@ -85,19 +85,20 @@ class AudioRecorder(context: Context) {
             speechThreshold = vadThreshold,
         ).also { it.reset() }
 
+        try {
+            recorder.startRecording()
+            check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                "Microphone failed to start recording"
+            }
+        } catch (e: Exception) {
+            recorder.release()
+            return Result.failure(e)
+        }
+
         vadEnabledSnapshot = vadEnabled
         activeFilter = filter
         rawBackupChunks = if (!vadEnabled) ArrayList(256) else null
         audioRecord = recorder
-
-        try {
-            recorder.startRecording()
-        } catch (e: Exception) {
-            recorder.release()
-            audioRecord = null
-            return Result.failure(e)
-        }
-
         _isRecording.value = true
         _rmsLevel.value = 0f
         _isSpeechDetected.value = false

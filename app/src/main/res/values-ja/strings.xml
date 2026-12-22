@@ -55,6 +55,7 @@
     <string name="pref_lang_auto_mixed">自動</string>
 
     <string name="pref_recording_mode">録音操作モード</string>
+    <string name="pref_recording_haptics">録音の開始・終了時に振動</string>
     <string name="mode_hybrid_short">スマートハイブリッド</string>
     <string name="mode_tap_short">タップで録音</string>
     <string name="mode_hold_short">長押しで話す</string>

@@ -55,6 +55,7 @@
     <string name="pref_lang_auto_mixed">자동</string>
 
     <string name="pref_recording_mode">녹음 방식</string>
+    <string name="pref_recording_haptics">녹음 시작 및 종료 시 진동</string>
     <string name="mode_hybrid_short">스마트 하이브리드</string>
     <string name="mode_tap_short">탭하여 녹음</string>
     <string name="mode_hold_short">길게 눌러 말하기</string>

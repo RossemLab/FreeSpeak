@@ -221,6 +221,7 @@ internal fun SettingsScreen(
     activeModel: ModelManifest?,
     imeStatus: SystemImeStatus,
     contentPadding: PaddingValues,
+    onRecordingHapticsChange: (Boolean) -> Unit,
     onNavigate: (SettingsSubPage) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -278,6 +279,13 @@ internal fun SettingsScreen(
                     title = stringResource(R.string.pref_recording_mode),
                     value = stringResource(settings.interactionMode.shortTitleRes),
                     onClick = { onNavigate(SettingsSubPage.RECORDING_MODE) },
+                )
+            },
+            {
+                SwitchRow(
+                    title = stringResource(R.string.pref_recording_haptics),
+                    checked = settings.recordingHapticsEnabled,
+                    onChange = onRecordingHapticsChange,
                 )
             },
             {

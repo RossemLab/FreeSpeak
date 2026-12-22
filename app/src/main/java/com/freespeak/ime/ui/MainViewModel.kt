@@ -298,6 +298,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { prefs.setInteractionMode(mode) }
     }
 
+    fun setRecordingHapticsEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setRecordingHapticsEnabled(enabled) }
+    }
+
     fun setVadEnabled(enabled: Boolean) {
         viewModelScope.launch { prefs.setVadFilterEnabled(enabled) }
     }

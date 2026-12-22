@@ -58,6 +58,7 @@
     <string name="pref_lang_auto_mixed">Auto</string>
 
     <string name="pref_recording_mode">Recording Mode</string>
+    <string name="pref_recording_haptics">Vibrate when recording starts or ends</string>
     <string name="mode_hybrid_short">Smart Hybrid</string>
     <string name="mode_tap_short">Tap to Record</string>
     <string name="mode_hold_short">Hold to Talk</string>

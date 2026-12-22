@@ -121,9 +121,10 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private var isSlideCancelArmed = false
     private var touchDownY = 0f
     private var isTranscribingNow = false
+    private var isCancellingCapture = false
 
     private val holdTriggerRunnable = Runnable {
-        if (!isTapSessionRecording && !isHoldSessionRecording && !isTranscribingNow) {
+        if (!isTapSessionRecording && !isHoldSessionRecording && !isTranscribingNow && !isCancellingCapture) {
             if (currentSettings.interactionMode != RecordInteractionMode.TAP_ONLY) {
                 isHoldSessionRecording = true
                 startVoiceCapture(isHoldGesture = true)
@@ -431,12 +432,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         cancelEnterKeyTouch()
-        if (isTapSessionRecording || isHoldSessionRecording) {
-            serviceScope.launch {
-                audioRecorder.cancel()
-                resetMicVisualState()
-            }
-        }
+        mainHandler.removeCallbacks(holdTriggerRunnable)
+        cancelCaptureSession()
         app.engineManager.onImeHidden(currentSettings.idleUnloadMinutes)
     }
 
@@ -449,14 +446,13 @@ class FreeSpeakInputMethodService : InputMethodService() {
     }
 
     private fun handleMicTouchEvent(view: View, event: MotionEvent): Boolean {
-        if (isTranscribingNow) return true
+        if (isTranscribingNow || isCancellingCapture) return true
         val cancelSlideThresholdPx = 56f * resources.displayMetrics.density
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchDownY = event.rawY
                 isSlideCancelArmed = false
-                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 
                 when (currentSettings.interactionMode) {
                     RecordInteractionMode.HOLD_ONLY -> {
@@ -560,6 +556,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
             return
         }
 
+        performRecordingHaptic(HapticFeedbackConstants.LONG_PRESS)
         applyMicStyle()
         waveformView?.setVisualMode(VoiceWaveformView.VisualMode.LISTENING)
         updatePanelMode()
@@ -569,13 +566,18 @@ class FreeSpeakInputMethodService : InputMethodService() {
     }
 
     private fun cancelCaptureSession() {
+        if (isCancellingCapture || isTranscribingNow || !audioRecorder.isRecording.value) return
+        isCancellingCapture = true
         serviceScope.launch {
             audioRecorder.cancel()
+            performRecordingHaptic(HapticFeedbackConstants.CONTEXT_CLICK)
             resetMicVisualState()
+            isCancellingCapture = false
         }
     }
 
     private fun finishCaptureAndTranscribe() {
+        if (!audioRecorder.isRecording.value) return
         serviceScope.launch {
             isTranscribingNow = true
             applyMicStyle()
@@ -584,6 +586,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
             updatePanelMode()
 
             val audioResult = audioRecorder.stop()
+            performRecordingHaptic(HapticFeedbackConstants.CONTEXT_CLICK)
             if (!audioResult.hasVoiceActivity || audioResult.samples.isEmpty()) {
                 isTranscribingNow = false
                 waveformView?.setVisualMode(VoiceWaveformView.VisualMode.IDLE)
@@ -640,6 +643,12 @@ class FreeSpeakInputMethodService : InputMethodService() {
                         else err.message.orEmpty()
                 }
             )
+        }
+    }
+
+    private fun performRecordingHaptic(feedback: Int) {
+        if (currentSettings.recordingHapticsEnabled) {
+            btnMic?.performHapticFeedback(feedback)
         }
     }
 

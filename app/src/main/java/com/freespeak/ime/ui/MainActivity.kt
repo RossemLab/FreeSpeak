@@ -280,6 +280,7 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                             activeModel = activeItem?.manifest,
                             imeStatus = imeStatus,
                             contentPadding = padding,
+                            onRecordingHapticsChange = viewModel::setRecordingHapticsEnabled,
                             onNavigate = { subPage = it },
                         )
                     }
