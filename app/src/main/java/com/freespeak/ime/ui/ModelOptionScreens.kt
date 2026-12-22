@@ -1,7 +1,7 @@
 package com.freespeak.ime.ui
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -104,7 +104,7 @@ internal fun ModelSettingsScreen(
     SubPageScaffold(stringResource(R.string.model_settings_title, model.name), onBack) { padding ->
         Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(top = 8.dp, bottom = 24.dp)
@@ -134,7 +134,7 @@ internal fun ModelChoiceScreen(
     val autoLabel = stringResource(R.string.language_auto)
     val sameAsSourceLabel = stringResource(R.string.canary_same_as_source)
     SubPageScaffold(stringResource(spec.titleRes), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             spec.choices.forEach { value ->
                 ChoiceRow(ModelOptions.labelFor(spec, value, autoLabel, sameAsSourceLabel), value == current, onClick = { onSelect(value) })
             }
@@ -145,7 +145,7 @@ internal fun ModelChoiceScreen(
 @Composable
 internal fun ChineseOutputScreen(mode: ChineseOutputMode, onBack: () -> Unit, onSelect: (ChineseOutputMode) -> Unit) {
     SubPageScaffold(stringResource(R.string.chinese_output_title), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             ChineseOutputMode.entries.forEach { option ->
                 ChoiceRow(stringResource(option.titleRes()), mode == option, onClick = { onSelect(option) })
             }

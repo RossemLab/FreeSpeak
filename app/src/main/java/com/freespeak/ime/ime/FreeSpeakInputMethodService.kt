@@ -254,8 +254,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             switchToTargetIme()
         }
-        btnCancelRecording?.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        btnCancelRecording?.setOnClickListener {
             if (isTapSessionRecording || isHoldSessionRecording) {
                 mainHandler.removeCallbacks(holdTriggerRunnable)
                 cancelCaptureSession()

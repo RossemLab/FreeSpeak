@@ -27,6 +27,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,18 +48,24 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -83,6 +91,7 @@ import com.freespeak.ime.model.EngineType
 import com.freespeak.ime.model.ModelInstallState
 import com.freespeak.ime.ui.theme.FreeSpeakTheme
 import com.freespeak.ime.ui.theme.NothingRed
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -280,7 +289,6 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                             activeModel = activeItem?.manifest,
                             imeStatus = imeStatus,
                             contentPadding = padding,
-                            onRecordingHapticsChange = viewModel::setRecordingHapticsEnabled,
                             onNavigate = { subPage = it },
                         )
                     }
@@ -288,32 +296,51 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                 }
             }
 
-            // Overlay pages slide over the tabs so tab state (scroll) is preserved.
-            val lastSub = remember { mutableStateOf<SettingsSubPage?>(null) }.apply { if (subPage != null) value = subPage }
-            val showSub = subPage != null
-
-            AnimatedVisibility(
-                visible = showSub,
-                enter = slideInHorizontally { it / 3 } + fadeIn(tween(160)),
-                exit = slideOutHorizontally { it / 3 } + fadeOut(tween(160)),
-            ) {
-                lastSub.value?.let { page ->
+            val subPageContent: @Composable (SettingsSubPage, () -> Unit) -> Unit = { page, onBack ->
+                SettingsSubPageContent(
+                    page = page,
+                    models = models,
+                    viewModel = viewModel,
+                    settings = settings,
+                    activeModel = activeItem?.manifest,
+                    imeStatus = imeStatus,
+                    engineStatus = engineStatus,
+                    choiceKey = choiceKey,
+                    modelOptionHandlers = modelOptionHandlers,
+                    onBack = onBack,
+                    onRequestMic = requestMic,
+                    onOpenImeSettings = openImeSettings,
+                    onShowImePicker = showImePicker,
+                )
+            }
+            if (tab == MainTab.SETTINGS) {
+                subPage?.let { page ->
+                    SettingsActionSheet(onDismiss = { subPage = null }) { closeSheet ->
+                        key(page) {
+                            subPageContent(page) {
+                                if (page == SettingsSubPage.MODEL_CHOICE && choiceReturn != null) {
+                                    subPage = choiceReturn
+                                } else {
+                                    closeSheet()
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                val lastSub = remember { mutableStateOf<SettingsSubPage?>(null) }
+                if (subPage != null) lastSub.value = subPage
+                AnimatedVisibility(
+                    visible = subPage != null,
+                    enter = slideInHorizontally { it / 3 } + fadeIn(tween(160)),
+                    exit = slideOutHorizontally { it / 3 } + fadeOut(tween(160)),
+                ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                        SettingsSubPageContent(
-                            page = page,
-                            models = models,
-                            viewModel = viewModel,
-                            settings = settings,
-                            activeModel = activeItem?.manifest,
-                            imeStatus = imeStatus,
-                            engineStatus = engineStatus,
-                            choiceKey = choiceKey,
-                            modelOptionHandlers = modelOptionHandlers,
-                            onBack = { subPage = if (page == SettingsSubPage.MODEL_CHOICE) choiceReturn else null },
-                            onRequestMic = requestMic,
-                            onOpenImeSettings = openImeSettings,
-                            onShowImePicker = showImePicker,
-                        )
+                        lastSub.value?.let { page ->
+                            subPageContent(page) {
+                                subPage = if (page == SettingsSubPage.MODEL_CHOICE) choiceReturn else null
+                            }
+                        }
                     }
                 }
             }
@@ -338,6 +365,37 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                 showDirectUrlDialog = false
             },
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsActionSheet(
+    onDismiss: () -> Unit,
+    content: @Composable (closeSheet: () -> Unit) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        tonalElevation = 0.dp,
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Box(Modifier.heightIn(max = maxHeight * 0.9f)) {
+                CompositionLocalProvider(LocalSettingsActionSheet provides true) {
+                    content {
+                        scope.launch {
+                            sheetState.hide()
+                            if (!sheetState.isVisible) onDismiss()
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -384,6 +442,9 @@ private fun SettingsSubPageContent(
         SettingsSubPage.TEXT_NORMALIZATION -> ItnSettingsScreen(settings, viewModel, onBack)
         SettingsSubPage.REMOVE_FILLERS -> RemoveFillersSubScreen(settings, onBack, viewModel::setRemoveFillerWordsEnabled)
         SettingsSubPage.RECORDING_MODE -> RecordingModeSubScreen(settings, onBack, viewModel::setInteractionMode)
+        SettingsSubPage.RECORDING_HAPTICS -> RecordingHapticsSubScreen(
+            settings.recordingHapticsEnabled, onBack, viewModel::setRecordingHapticsEnabled,
+        )
         SettingsSubPage.COLOR_SCHEME -> ColorSchemeSubScreen(settings, onBack, viewModel::setImeColorScheme)
         SettingsSubPage.TARGET_IME -> TargetImeSubScreen(settings, onBack, viewModel::setTargetImeId)
         SettingsSubPage.VAD_FILTER -> VadFilterSubScreen(settings, onBack, viewModel::setVadEnabled, viewModel::setVadThreshold)

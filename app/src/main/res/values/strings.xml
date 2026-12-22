@@ -49,6 +49,7 @@
     <!-- Settings Home (Main Screen) -->
     <string name="settings_title">Settings</string>
     <string name="section_general">Voice &amp; Recognition</string>
+    <string name="section_output_processing">Output Post-processing</string>
     <string name="section_system">Engine &amp; Setup</string>
 
     <string name="pref_voice_model">Voice Model</string>
@@ -58,7 +59,7 @@
     <string name="pref_lang_auto_mixed">Auto</string>
 
     <string name="pref_recording_mode">Recording Mode</string>
-    <string name="pref_recording_haptics">Vibrate when recording starts or ends</string>
+    <string name="pref_recording_haptics">Recording Vibration</string>
     <string name="mode_hybrid_short">Smart Hybrid</string>
     <string name="mode_tap_short">Tap to Record</string>
     <string name="mode_hold_short">Hold to Talk</string>

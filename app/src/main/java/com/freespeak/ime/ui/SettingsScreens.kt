@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -57,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -90,6 +93,7 @@ enum class SettingsSubPage {
     TEXT_NORMALIZATION,
     REMOVE_FILLERS,
     RECORDING_MODE,
+    RECORDING_HAPTICS,
     COLOR_SCHEME,
     TARGET_IME,
     VAD_FILTER,
@@ -101,6 +105,8 @@ enum class SettingsSubPage {
 
 // ---------------------------------------------------------------- shared scaffolding
 
+internal val LocalSettingsActionSheet = staticCompositionLocalOf { false }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SubPageScaffold(
@@ -109,23 +115,32 @@ internal fun SubPageScaffold(
     actions: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack)
-                },
-                actions = { actions() },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-        content = content,
-    )
+    val inSheet = LocalSettingsActionSheet.current
+    val containerColor = if (inSheet) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background
+    val header: @Composable () -> Unit = {
+        TopAppBar(
+            title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = {
+                IconAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack)
+            },
+            actions = { actions() },
+            windowInsets = if (inSheet) WindowInsets(0) else TopAppBarDefaults.windowInsets,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = containerColor,
+                scrolledContainerColor = containerColor,
+            ),
+        )
+    }
+    if (inSheet) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            header()
+            Box(Modifier.weight(1f, fill = false)) {
+                content(PaddingValues(bottom = 16.dp))
+            }
+        }
+    } else {
+        Scaffold(containerColor = containerColor, topBar = header, content = content)
+    }
 }
 
 @Composable
@@ -221,7 +236,6 @@ internal fun SettingsScreen(
     activeModel: ModelManifest?,
     imeStatus: SystemImeStatus,
     contentPadding: PaddingValues,
-    onRecordingHapticsChange: (Boolean) -> Unit,
     onNavigate: (SettingsSubPage) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -251,13 +265,13 @@ internal fun SettingsScreen(
             })
         }
 
-        SectionLabel(stringResource(R.string.section_general))
+        SectionLabel(stringResource(R.string.section_output_processing))
         RowGroup(rows = listOf(
             {
                 ValueRow(
-                    title = stringResource(R.string.itn_title),
-                    value = stringResource(if (settings.itnEnabled) R.string.state_on else R.string.state_off),
-                    onClick = { onNavigate(SettingsSubPage.TEXT_NORMALIZATION) },
+                    title = stringResource(R.string.chinese_output_title),
+                    value = stringResource(settings.chineseOutputMode.titleRes()),
+                    onClick = { onNavigate(SettingsSubPage.CHINESE_OUTPUT) },
                 )
             },
             {
@@ -269,11 +283,15 @@ internal fun SettingsScreen(
             },
             {
                 ValueRow(
-                    title = stringResource(R.string.chinese_output_title),
-                    value = stringResource(settings.chineseOutputMode.titleRes()),
-                    onClick = { onNavigate(SettingsSubPage.CHINESE_OUTPUT) },
+                    title = stringResource(R.string.itn_title),
+                    value = stringResource(if (settings.itnEnabled) R.string.state_on else R.string.state_off),
+                    onClick = { onNavigate(SettingsSubPage.TEXT_NORMALIZATION) },
                 )
             },
+        ))
+
+        SectionLabel(stringResource(R.string.section_general))
+        RowGroup(rows = listOf(
             {
                 ValueRow(
                     title = stringResource(R.string.pref_recording_mode),
@@ -282,10 +300,10 @@ internal fun SettingsScreen(
                 )
             },
             {
-                SwitchRow(
+                ValueRow(
                     title = stringResource(R.string.pref_recording_haptics),
-                    checked = settings.recordingHapticsEnabled,
-                    onChange = onRecordingHapticsChange,
+                    value = stringResource(if (settings.recordingHapticsEnabled) R.string.state_on else R.string.state_off),
+                    onClick = { onNavigate(SettingsSubPage.RECORDING_HAPTICS) },
                 )
             },
             {
@@ -367,7 +385,7 @@ internal fun TargetImeSubScreen(settings: UserSettings, onBack: () -> Unit, onSe
     val ctx = LocalContext.current
     val methods = rememberEnabledInputMethods().filter { it.packageName != ctx.packageName }
     SubPageScaffold(stringResource(R.string.pref_target_ime), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             ChoiceRow(stringResource(R.string.pref_target_ime_none), settings.targetImeId.isEmpty(), onClick = { onSelect("") })
             methods.forEach { info ->
                 ChoiceRow(info.loadLabel(ctx.packageManager).toString(), settings.targetImeId == info.id, onClick = { onSelect(info.id) })
@@ -381,7 +399,7 @@ internal fun ColorSchemeSubScreen(settings: UserSettings, onBack: () -> Unit, on
     val ctx = LocalContext.current
     val isDark = isSystemInDarkTheme()
     SubPageScaffold(stringResource(R.string.pref_color_scheme), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             ImeColorScheme.entries.forEach { scheme ->
                 val palette = remember(scheme, isDark) { ImePanelTheme.resolvePalette(ctx, scheme, isDark) }
                 ChoiceRow(
@@ -410,7 +428,7 @@ internal fun ColorSchemeSubScreen(settings: UserSettings, onBack: () -> Unit, on
 @Composable
 internal fun RecordingModeSubScreen(settings: UserSettings, onBack: () -> Unit, onSelectMode: (RecordInteractionMode) -> Unit) {
     SubPageScaffold(stringResource(R.string.pref_recording_mode), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             RecordInteractionMode.entries.forEach { mode ->
                 ChoiceRow(
                     title = stringResource(mode.shortTitleRes),
@@ -424,6 +442,20 @@ internal fun RecordingModeSubScreen(settings: UserSettings, onBack: () -> Unit, 
 }
 
 @Composable
+internal fun RecordingHapticsSubScreen(
+    enabled: Boolean,
+    onBack: () -> Unit,
+    onEnabledChange: (Boolean) -> Unit,
+) {
+    val title = stringResource(R.string.pref_recording_haptics)
+    SubPageScaffold(title, onBack) { padding ->
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
+            SwitchRow(title, enabled, onChange = onEnabledChange)
+        }
+    }
+}
+
+@Composable
 internal fun RemoveFillersSubScreen(
     settings: UserSettings,
     onBack: () -> Unit,
@@ -432,7 +464,7 @@ internal fun RemoveFillersSubScreen(
     SubPageScaffold(stringResource(R.string.pref_remove_fillers), onBack) { padding ->
         Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(top = 8.dp, bottom = 24.dp)
@@ -462,7 +494,7 @@ internal fun VadFilterSubScreen(
     onVadThresholdChange: (Float) -> Unit,
 ) {
     SubPageScaffold(stringResource(R.string.pref_vad_filter), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             SwitchRow(stringResource(R.string.sub_vad_enable), settings.vadFilterEnabled, onChange = onVadEnabledChange)
             if (settings.vadFilterEnabled) {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -490,7 +522,7 @@ internal fun DownloadMirrorSubScreen(
     onCustomMirrorUrlChange: (String) -> Unit,
 ) {
     SubPageScaffold(stringResource(R.string.pref_download_mirror), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             MirrorSource.entries.forEach { src ->
                 ChoiceRow(stringResource(src.titleRes), settings.mirrorSource == src, onClick = { onMirrorChange(src) })
             }
@@ -525,7 +557,7 @@ internal fun CatalogsSubScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 MonoTextField(
                     value = input,
@@ -582,7 +614,7 @@ internal fun PerformanceSubScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(stringResource(R.string.perf_cpu_threads, settings.cpuThreads), style = MaterialTheme.typography.bodyLarge)
                 Slider(
@@ -615,7 +647,7 @@ internal fun KeyboardSetupSubScreen(
         onBack = onBack,
         actions = { IconAction(Icons.Outlined.Replay, stringResource(R.string.sub_setup_rerun_onboarding), onRerunOnboarding) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxWidth().padding(padding).verticalScroll(rememberScrollState())) {
             SetupSteps(imeStatus, onRequestMicPermission, onOpenImeSettings, onShowImePicker)
         }
     }

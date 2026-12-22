@@ -46,6 +46,7 @@
 
     <string name="settings_title">設定</string>
     <string name="section_general">語音與辨識</string>
+    <string name="section_output_processing">輸出後處理</string>
     <string name="section_system">引擎與系統</string>
 
     <string name="pref_voice_model">語音辨識模型</string>
@@ -55,7 +56,7 @@
     <string name="pref_lang_auto_mixed">自動</string>
 
     <string name="pref_recording_mode">錄音互動模式</string>
-    <string name="pref_recording_haptics">錄音開始及結束時震動</string>
+    <string name="pref_recording_haptics">錄音震動</string>
     <string name="mode_hybrid_short">智慧混合</string>
     <string name="mode_tap_short">點擊錄音</string>
     <string name="mode_hold_short">按住說話</string>

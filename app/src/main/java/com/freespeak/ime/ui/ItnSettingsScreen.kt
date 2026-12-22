@@ -2,7 +2,7 @@ package com.freespeak.ime.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,7 +36,7 @@ internal fun ItnSettingsScreen(settings: UserSettings, viewModel: MainViewModel,
         .sortedBy { it.language !in settings.preferredLanguages }
 
     SubPageScaffold(stringResource(R.string.itn_title), onBack) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
             item(key = "settings") {
                 RowGroup(rows = listOf {
                     SwitchRow(stringResource(R.string.itn_enable), settings.itnEnabled, onChange = viewModel::setItnEnabled)
