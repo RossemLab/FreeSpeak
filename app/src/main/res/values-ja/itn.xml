@@ -1,7 +1,7 @@
 <resources>
     <string name="itn_title">数字とテキストの書式</string>
     <string name="itn_enable">読み上げた数字をアラビア数字に変換</string>
-    <string name="itn_description">言語を自動判別し、読み上げた数字、パーセント、日付、時刻、通貨、単位をオフラインで変換します。英語と中国語は内蔵されており、「モデル → 言語」で他の対応言語を選択すると自動的にダウンロードされます。</string>
+    <string name="itn_description">言語を自動判別し、読み上げた数字、パーセント、日付、時刻、通貨、単位をオフラインで変換します。英語・中国語（普通話・広東語）に標準対応し、「モデル → 言語」で他の対応言語を選択すると自動的にダウンロードされます。</string>
     <string name="itn_builtin">内蔵</string>
     <string name="itn_packs">ダウンロード可能な言語パック</string>
 </resources>

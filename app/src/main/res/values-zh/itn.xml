@@ -1,7 +1,7 @@
 <resources>
     <string name="itn_title">数字与文本格式</string>
     <string name="itn_enable">自动将口述数字转为阿拉伯数字</string>
-    <string name="itn_description">自动识别语种，离线转换口述数字、百分比、日期、时间、货币与计量单位。内置中英文规则；在「模型 → 语言」中新增勾选其他语言时会自动补齐对应语言包。</string>
+    <string name="itn_description">自动识别语种，离线转换口述数字、百分比、日期、时间、货币与计量单位。内置英语、普通话和粤语规则；在「模型 → 语言」中新增勾选其他受支持的语言时会自动下载对应语言包。</string>
     <string name="itn_builtin">内置</string>
     <string name="itn_packs">可下载的语言包</string>
 </resources>

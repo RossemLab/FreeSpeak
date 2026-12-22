@@ -56,7 +56,7 @@ internal fun ItnSettingsScreen(settings: UserSettings, viewModel: MainViewModel,
                     val isDownloading = state.activeLanguage == language
                     val isQueued = language in state.queuedLanguages
                     ItnPackRow(
-                        title = nativeLanguageName(language),
+                        title = if (language == "zh") stringResource(R.string.itn_chinese_pack) else nativeLanguageName(language),
                         bytes = installedBytes ?: pack.diskBytes,
                         isBundled = pack.isBundled,
                         installed = pack.isBundled || installedBytes != null,

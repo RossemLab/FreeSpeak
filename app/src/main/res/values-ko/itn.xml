@@ -1,7 +1,7 @@
 <resources>
     <string name="itn_title">숫자 및 텍스트 서식</string>
     <string name="itn_enable">말한 숫자를 아라비아 숫자로 변환</string>
-    <string name="itn_description">언어를 자동 감지하여 말한 숫자, 백분율, 날짜, 시간, 통화 및 단위를 오프라인으로 변환합니다. 영어와 중국어는 기본 내장되어 있으며, 모델 → 언어에서 다른 지원 언어를 추가하면 자동으로 다운로드됩니다.</string>
+    <string name="itn_description">언어를 자동 감지하여 말한 숫자, 백분율, 날짜, 시간, 통화 및 단위를 오프라인으로 변환합니다. 영어와 중국어(표준 중국어·광둥어)를 기본 지원하며, 모델 → 언어에서 다른 지원 언어를 추가하면 해당 언어 팩을 자동으로 다운로드합니다.</string>
     <string name="itn_builtin">내장</string>
     <string name="itn_packs">다운로드 가능한 언어 팩</string>
 </resources>

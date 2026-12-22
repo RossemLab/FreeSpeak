@@ -99,8 +99,8 @@ not a hard real-time deadline for OpenFST shortest-path execution.
 Automatic language selection uses the model's actual output/translation language.
 When it is unavailable, select a formatting language explicitly. No language is
 guessed from shared scripts; automatic code-switch span detection is not provided.
-Chinese ITN runs before OpenCC. Traditional Chinese input is not silently
-simplified just for ITN, so some Traditional expressions may remain unconverted.
+Mandarin and Cantonese use the same Chinese ITN pack before OpenCC. The app
+adapts common Traditional and colloquial spellings within numeric expressions.
 The global toggle is opt-in and applies even to models with native formatting:
 full ITN includes more than digits. One language is loaded at a time and graphs
 are released when the ASR engine is unloaded.

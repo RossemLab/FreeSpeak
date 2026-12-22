@@ -84,7 +84,11 @@ class NemoItnProcessor internal constructor(
         val preprocessed = ItnTextPreprocessor.preprocessClause(core, language)
         val normalizedCore = try {
             when (engine) {
-                ItnPack.ENGINE_WETEXT -> normalizeWeTextClause(preprocessed, core, deadline)
+                ItnPack.ENGINE_WETEXT -> if (language == "zh") {
+                    ChineseItnVariants.normalize(core) { span -> normalizeWeTextClause(span, span, deadline) }
+                } else {
+                    normalizeWeTextClause(preprocessed, core, deadline)
+                }
                 else -> normalizeNemoClause(preprocessed, core, language, deadline)
             }
         } catch (_: Exception) {
@@ -135,6 +139,7 @@ class NemoItnProcessor internal constructor(
         fallbackCore: String,
         deadline: Long,
     ): String {
+        if (preprocessed.isBlank() || System.nanoTime() > deadline) return fallbackCore
         val tagged = rewrite(preprocessed, classify = true) ?: return fallbackCore
         val parsed = WeTextTokenParser.parse(tagged)
         if (parsed.all { it is WeTextTokenParser.ParsedToken.PlainChar }) {

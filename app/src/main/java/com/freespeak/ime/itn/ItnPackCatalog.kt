@@ -109,8 +109,8 @@ private fun hasLatinScript(text: String): Boolean =
 /**
  * Automatically resolves the ITN language pack to apply from translation target, model-detected
  * language, model source hint, script checks, and user's preferred languages—while preventing
- * cross-script corruption (such as sending pure English into a CJK FST) and never guessing shared
- * scripts against unsupported languages (such as Ukrainian or Cantonese).
+ * cross-script corruption (such as sending pure English into a CJK FST).
+ * Mandarin and Cantonese transcripts share the bundled Chinese grammar.
  */
 internal fun resolveItnLanguage(
     target: String?,
@@ -135,7 +135,8 @@ internal fun resolveItnLanguage(
                 return inferFromScriptAndPreferences(text, preferredLanguages)
             }
         }
-        return explicit.takeIf { it in ItnPackCatalog.languages }
+        val packLanguage = if (explicit == "yue") "zh" else explicit
+        return packLanguage.takeIf { it in ItnPackCatalog.languages }
     }
 
     return if (text.isNotBlank()) inferFromScriptAndPreferences(text, preferredLanguages) else null
@@ -147,14 +148,10 @@ private fun inferFromScriptAndPreferences(text: String, preferredLanguages: Set<
 
     if (hasKanaScript(text)) return "ja"
     if (hasHanScript(text)) {
-        val hanPrefs = prefs.intersect(setOf("zh", "yue", "ja"))
+        val prefersChinese = "zh" in prefs || "yue" in prefs
         return when {
-            hanPrefs == setOf("ja") -> "ja"
-            hanPrefs == setOf("zh") || ("zh" in hanPrefs && "ja" !in hanPrefs && "yue" !in hanPrefs) -> "zh"
-            "zh" in hanPrefs && "ja" in hanPrefs -> {
-                if ('円' in text) "ja" else "zh"
-            }
-            "zh" in hanPrefs && "yue" in hanPrefs -> "zh"
+            "ja" in prefs && (!prefersChinese || '円' in text) -> "ja"
+            prefersChinese -> "zh"
             else -> null
         }
     }

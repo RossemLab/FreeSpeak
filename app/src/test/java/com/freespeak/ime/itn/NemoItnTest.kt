@@ -10,7 +10,7 @@ class NemoItnTest {
         assertEquals("fr", resolveItnLanguage("same_as_source", "fr-FR", "en"))
         assertNull(resolveItnLanguage(null, null, "auto"))
         assertNull(resolveItnLanguage(null, "uk", "ru"))
-        assertNull(resolveItnLanguage(null, "yue", "zh"))
+        assertEquals("zh", resolveItnLanguage(null, "yue", "zh"))
         assertEquals("zh", resolveItnLanguage(null, "zh-TW", "auto"))
         assertEquals(setOf("en", "zh"), ItnPackCatalog.bundledLanguages)
         assertEquals(setOf("de", "fr", "es", "ja", "ru", "pt"), ItnPackCatalog.downloadableLanguages)
@@ -33,8 +33,9 @@ class NemoItnTest {
             "en",
             resolveItnLanguage(null, "ko", "auto", text = english, preferredLanguages = setOf("ko", "en")),
         )
-        // Cantonese Han text must still NOT be misrouted into Mandarin ITN.
-        assertNull(
+        // Cantonese transcripts use the shared Chinese pack, unlike the Latin-only case above.
+        assertEquals(
+            "zh",
             resolveItnLanguage(null, "yue", "auto", text = "两只小企鹅都有嘢食", preferredLanguages = setOf("zh", "yue", "en")),
         )
         // If Dutch ("nl") is the user's Latin language, never misroute to English.
@@ -60,6 +61,52 @@ class NemoItnTest {
             "ja",
             resolveItnLanguage(null, null, "auto", text = "百二十三パーセント", preferredLanguages = setOf("zh", "en")),
         )
+    }
+
+    @Test fun cantoneseUsesTheBundledChinesePackInAutomaticMode() {
+        val text = "佢有廿五個"
+        val preferred = com.freespeak.ime.model.LanguageFilter.defaultFor(java.util.Locale.forLanguageTag("zh-HK"))
+        assertEquals(setOf("yue", "en"), preferred)
+        assertEquals("zh", resolveItnLanguage(null, "yue-Hant-HK", "auto", text))
+        assertEquals("zh", resolveItnLanguage(null, null, "yue", text))
+        assertEquals("zh", resolveItnLanguage(null, null, "auto", text, preferred))
+        assertEquals("ja", resolveItnLanguage(null, null, "auto", "廿円です", preferred))
+        assertEquals("en", resolveItnLanguage("en", "yue", "yue", "It costs thirty dollars.", preferred))
+    }
+
+    @Test fun formatsCantoneseNumbersThroughTheSharedWeTextPack() {
+        val pack = ItnPack("zh", "rev-wt", emptyList(), ItnPack.ENGINE_WETEXT)
+        // Classifier token fields and written values from the bundled WeText FARs.
+        val cases = mapOf(
+            "两百五十" to ("""cardinal { value: "两百五十" }""" to "250"),
+            "二十五" to ("""cardinal { value: "二十五" }""" to "25"),
+            "三十" to ("""cardinal { value: "三十" }""" to "30"),
+            "四十二" to ("""cardinal { value: "四十二" }""" to "42"),
+            "十五" to ("""cardinal { value: "十五" }""" to "15"),
+            "三万五" to ("""cardinal { value: "三万五" }""" to "35000"),
+            "三百一十五万" to ("""cardinal { value: "三百一十五万" }""" to "315万"),
+            "五月二十八号" to ("""date { month: "五月" day: "二十八号" }""" to "05/28"),
+            "两点半" to ("""time { hour: "两点" minute: "半" }""" to "2:30"),
+            "六十八" to ("""cardinal { value: "六十八" }""" to "68"),
+            "百分之二十五" to ("""measure { value: "百分之二十五" }""" to "25%"),
+        )
+        val verbalizations = cases.values.toMap()
+        val processor = NemoItnProcessor(
+            withInstalledPack = { lang, block -> if (lang == "zh") block(pack, File(".")) else null },
+            rewriter = { _, classify, input -> if (classify) cases[input]?.first else verbalizations[input] },
+        )
+        fun normalize(text: String): String = processor.normalize(text, resolveItnLanguage(null, "yue", "auto", text))
+
+        assertEquals("250蚊", normalize("兩百五十蚊"))
+        assertEquals("買咗25個 Apple Watch", normalize("買咗廿五個 Apple Watch"))
+        assertEquals("30蚊，42歲", normalize("卅蚊，卌二歲"))
+        assertEquals("15蚊8毫、3蚊5毫子、15蚊8", normalize("十五蚊八毫、三蚊五毫子、十五蚊八"))
+        assertEquals("35000，315萬", normalize("三萬五，三百一十五萬"))
+        assertEquals("05/28  2:30", normalize("五月廿八號  兩點半"))
+        assertEquals("68%，25%", normalize("六十八巴仙，百分之廿五"))
+        assertEquals("廿四味、廿四節氣、卅六計、廿幾蚊、一陣間一齊去", normalize("廿四味、廿四節氣、卅六計、廿幾蚊、一陣間一齊去"))
+        assertEquals("萬一要等25分鐘就算啦", normalize("萬一要等廿五分鐘就算啦"))
+        assertEquals("點解要買兩個？", normalize("點解要買兩個？"))
     }
 
     @Test fun expandsEnglishHyphenatedNumeralsWithoutBreakingCompoundWords() {
