@@ -85,7 +85,7 @@ class NemoItnProcessor internal constructor(
         val normalizedCore = try {
             when (engine) {
                 ItnPack.ENGINE_WETEXT -> if (language == "zh") {
-                    ChineseItnVariants.normalize(core) { span -> normalizeWeTextClause(span, span, deadline) }
+                    ChineseItnVariants.normalize(core) { span -> normalizeWeTextClause(span, span, deadline, preserveChineseTen = true) }
                 } else {
                     normalizeWeTextClause(preprocessed, core, deadline)
                 }
@@ -138,6 +138,7 @@ class NemoItnProcessor internal constructor(
         preprocessed: String,
         fallbackCore: String,
         deadline: Long,
+        preserveChineseTen: Boolean = false,
     ): String {
         if (preprocessed.isBlank() || System.nanoTime() > deadline) return fallbackCore
         val tagged = rewrite(preprocessed, classify = true) ?: return fallbackCore
@@ -150,7 +151,10 @@ class NemoItnProcessor internal constructor(
                 when (token) {
                     is WeTextTokenParser.ParsedToken.PlainChar -> append(token.value)
                     is WeTextTokenParser.ParsedToken.Semiotic -> {
-                        val verbalized = if (System.nanoTime() <= deadline) {
+                        // 十分 can be an adverb; keep it in either classifier segmentation.
+                        val keepOriginal = preserveChineseTen &&
+                            (token.rawFallback == "十" || token.rawFallback == "十分")
+                        val verbalized = if (!keepOriginal && System.nanoTime() <= deadline) {
                             rewrite(token.canonicalTag, classify = false)
                         } else null
                         append(verbalized ?: token.rawFallback)

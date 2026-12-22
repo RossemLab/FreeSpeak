@@ -193,6 +193,27 @@ class NemoItnTest {
         assertEquals(expected, processor.normalize(raw, "zh"))
     }
 
+    @Test fun keepsStandaloneChineseTenWithoutBlockingCompoundNumbers() {
+        val pack = ItnPack("zh", "rev-wt", emptyList(), ItnPack.ENGINE_WETEXT)
+        val processor = NemoItnProcessor(
+            withInstalledPack = { _, block -> block(pack, File(".")) },
+            rewriter = { _, classify, input ->
+                if (classify) when (input) {
+                    "十分精彩" -> """measure { value: "十分" } char { value: "精" } char { value: "彩" }"""
+                    "活力十足" -> """char { value: "活" } char { value: "力" } cardinal { value: "十" } char { value: "足" }"""
+                    "十一" -> """cardinal { value: "十一" }"""
+                    else -> null
+                } else when (input) {
+                    """measure { value: "十分" }""" -> "10分"
+                    """cardinal { value: "十" }""" -> "10"
+                    """cardinal { value: "十一" }""" -> "11"
+                    else -> null
+                }
+            },
+        )
+        assertEquals("十分精彩，活力十足，11", processor.normalize("十分精彩，活力十足，十一", "zh"))
+    }
+
     @Test fun wetextParserReordersCanonicalFieldsAndUnescapesQuotes() {
         val parsed = WeTextTokenParser.parse(
             """money { decimal: "五角" value: "三十" currency: "元" } char { value: "\"" } char { value: "\\" }"""
