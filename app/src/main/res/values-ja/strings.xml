@@ -114,7 +114,6 @@
     <string name="nav_home">ホーム</string>
     <string name="nav_models">モデル</string>
     <string name="nav_settings">設定</string>
-    <string name="hub_featured">おすすめ</string>
     <string name="hub_optional_models">オプションモデル</string>
     <string name="model_detail_engine">推論エンジン</string>
     <string name="model_detail_size">モデルサイズ</string>

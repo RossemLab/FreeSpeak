@@ -114,7 +114,6 @@
     <string name="nav_home">홈</string>
     <string name="nav_models">모델</string>
     <string name="nav_settings">설정</string>
-    <string name="hub_featured">추천</string>
     <string name="hub_optional_models">추가 모델</string>
     <string name="model_detail_engine">추론 엔진</string>
     <string name="model_detail_size">모델 크기</string>

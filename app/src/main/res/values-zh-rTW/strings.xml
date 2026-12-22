@@ -202,7 +202,6 @@
     <string name="nav_home">首頁</string>
     <string name="nav_models">模型中心</string>
     <string name="nav_settings">設定</string>
-    <string name="hub_featured">精選</string>
     <string name="hub_optional_models">可選模型</string>
     <string name="fluid_clean_mode">清理轉寫（去除填充詞和重複詞）</string>
     <string name="rumble_digits">用阿拉伯數字寫數值</string>

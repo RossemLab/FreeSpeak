@@ -87,16 +87,8 @@ internal fun ModelHubScreen(
     val activeId = resolveActiveModelId(models, settings)
     val preferred = settings.preferredLanguages
 
-    val isCurated: (ManagedModelItem) -> Boolean = { it.manifest.sourceTag == "builtin" || it.manifest.sourceTag == "catalog" }
-    // Installed models, plus imported/custom models in any state (they have no catalog section).
-    val installed = models.filter {
-        it.state is ModelInstallState.Installed || (!isCurated(it) && it.state !is ModelInstallState.NotInstalled)
-    }
-    val available = models.filter { isCurated(it) && it.state !is ModelInstallState.Installed }
-    // Within a section, models that don't support the user's languages sink to the bottom.
-    val bySupport = compareBy<ManagedModelItem> { if (it.manifest.supportsAll(preferred)) 0 else 1 }
-    val featured = available.filter { !it.manifest.optional }.sortedWith(bySupport)
-    val optional = available.filter { it.manifest.optional }.sortedWith(bySupport)
+    val (installed, available) = models.partition { it.state is ModelInstallState.Installed }
+    val optional = available.sortedBy { !it.manifest.supportsAll(preferred) }
 
     Column(
         Modifier
@@ -130,7 +122,7 @@ internal fun ModelHubScreen(
         LanguageFilterChip(preferred, onOpenLanguages)
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            section("installed", R.string.hub_installed, installed) { item ->
+            val modelRow: @Composable (ManagedModelItem) -> Unit = { item ->
                 ModelRow(
                     item = item,
                     isActive = item.manifest.id == activeId,
@@ -139,16 +131,11 @@ internal fun ModelHubScreen(
                     onSelect = { actions.onSelect(item.manifest.id) },
                     onDelete = { pendingDelete = item.manifest },
                     onClick = { detailModelId = item.manifest.id },
-                    showSelector = true,
-                    dimmed = !item.manifest.supportsAll(preferred),
+                    strikeThroughTitle = !item.manifest.supportsAll(preferred),
                 )
             }
-            section("featured", R.string.hub_featured, featured) { item ->
-                AvailableRow(item, actions, preferred, onOpenDetail = { detailModelId = it.id }, onDelete = { pendingDelete = it })
-            }
-            section("optional", R.string.hub_optional_models, optional) { item ->
-                AvailableRow(item, actions, preferred, onOpenDetail = { detailModelId = it.id }, onDelete = { pendingDelete = it })
-            }
+            section("installed", R.string.hub_installed, installed, modelRow)
+            section("optional", R.string.hub_optional_models, optional, modelRow)
         }
     }
 
@@ -182,27 +169,6 @@ internal fun ModelHubScreen(
             },
         )
     }
-}
-
-@Composable
-private fun AvailableRow(
-    item: ManagedModelItem,
-    actions: ModelActions,
-    preferred: Set<String>,
-    onOpenDetail: (ModelManifest) -> Unit,
-    onDelete: (ModelManifest) -> Unit,
-) {
-    ModelRow(
-        item = item,
-        isActive = false,
-        onDownload = { actions.onDownload(item.manifest) },
-        onCancel = { actions.onCancel(item.manifest.id) },
-        onSelect = { actions.onSelect(item.manifest.id) },
-        onDelete = { onDelete(item.manifest) },
-        onClick = { onOpenDetail(item.manifest) },
-        showSelector = false,
-        dimmed = !item.manifest.supportsAll(preferred),
-    )
 }
 
 private fun LazyListScope.section(

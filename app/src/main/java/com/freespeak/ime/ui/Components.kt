@@ -50,13 +50,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -293,7 +293,7 @@ internal fun ModelRow(
     enabled: Boolean = true,
     startPadding: Dp = 20.dp,
     showSelector: Boolean = item.state is ModelInstallState.Installed,
-    dimmed: Boolean = false,
+    strikeThroughTitle: Boolean = false,
 ) {
     val state = item.state
     val installed = state is ModelInstallState.Installed
@@ -302,10 +302,10 @@ internal fun ModelRow(
     DownloadListRow(
         title = title,
         readout = readout,
-        titleStyle = instrumentSerifTitleStyle(MaterialTheme.typography.bodyLarge),
-        modifier = Modifier
-            .let { if (rowClick != null) it.clickable(onClick = rowClick) else it }
-            .alpha(if (dimmed) 0.38f else 1f),
+        titleStyle = instrumentSerifTitleStyle(MaterialTheme.typography.bodyLarge).copy(
+            textDecoration = if (strikeThroughTitle) TextDecoration.LineThrough else null,
+        ),
+        modifier = if (rowClick != null) Modifier.clickable(onClick = rowClick) else Modifier,
         startPadding = startPadding,
         leading = if (showSelector) {
             {
