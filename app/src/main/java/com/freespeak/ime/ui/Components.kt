@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,6 +68,8 @@ import com.freespeak.ime.model.ModelInstallState
 import com.freespeak.ime.model.ModelManifest
 import com.freespeak.ime.ui.theme.FreeSpeakType
 import com.freespeak.ime.ui.theme.NothingRed
+import com.freespeak.ime.ui.theme.instrumentSerifTitleStyle
+import com.freespeak.ime.ui.theme.menuTitleStyle
 import java.util.Locale
 
 // ---------------------------------------------------------------- primitives
@@ -98,7 +101,7 @@ internal fun Readout(text: String, modifier: Modifier = Modifier, color: Color =
 @Composable
 internal fun PageTitle(text: String, modifier: Modifier = Modifier, accentDot: Boolean = false) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
-        Text(text = text, style = FreeSpeakType.mono.display, color = MaterialTheme.colorScheme.onBackground)
+        Text(text = text, style = menuTitleStyle(FreeSpeakType.mono.display), color = MaterialTheme.colorScheme.onBackground)
         if (accentDot) {
             Spacer(Modifier.width(4.dp))
             Box(
@@ -299,6 +302,7 @@ internal fun ModelRow(
     DownloadListRow(
         title = title,
         readout = readout,
+        titleStyle = instrumentSerifTitleStyle(MaterialTheme.typography.bodyLarge),
         modifier = Modifier
             .let { if (rowClick != null) it.clickable(onClick = rowClick) else it }
             .alpha(if (dimmed) 0.38f else 1f),
@@ -382,6 +386,7 @@ internal fun DownloadListRow(
     title: String,
     readout: String,
     modifier: Modifier = Modifier,
+    titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     startPadding: Dp = 20.dp,
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit,
@@ -391,7 +396,7 @@ internal fun DownloadListRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (readout.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Readout(readout)
@@ -463,7 +468,7 @@ internal fun ModelDetailSheet(
 
             Text(
                 text = manifest.name,
-                style = MaterialTheme.typography.headlineSmall,
+                style = instrumentSerifTitleStyle(MaterialTheme.typography.headlineSmall),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(4.dp))

@@ -83,6 +83,7 @@ import com.freespeak.ime.ime.ImePanelTheme
 import com.freespeak.ime.model.ModelManifest
 import com.freespeak.ime.ui.theme.FreeSpeakType
 import com.freespeak.ime.ui.theme.NothingRed
+import com.freespeak.ime.ui.theme.menuTitleStyle
 import kotlin.math.roundToInt
 
 enum class SettingsSubPage {
@@ -119,7 +120,14 @@ internal fun SubPageScaffold(
     val containerColor = if (inSheet) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background
     val header: @Composable () -> Unit = {
         TopAppBar(
-            title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = {
+                Text(
+                    title,
+                    style = menuTitleStyle(MaterialTheme.typography.titleLarge),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             navigationIcon = {
                 if (!inSheet) {
                     IconAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack)

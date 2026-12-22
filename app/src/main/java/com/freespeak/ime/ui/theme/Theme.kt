@@ -1,5 +1,6 @@
 package com.freespeak.ime.ui.theme
 
+import android.icu.util.ULocale
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -10,10 +11,34 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.freespeak.ime.R
+
+private val InstrumentSerif = FontFamily(Font(R.font.instrument_serif_regular))
+
+@Composable
+internal fun menuTitleStyle(base: TextStyle): TextStyle {
+    val locale = LocalConfiguration.current.locales[0]
+    return if (ULocale.addLikelySubtags(ULocale.forLocale(locale)).script == "Latn") {
+        instrumentSerifTitleStyle(base)
+    } else {
+        base
+    }
+}
+
+internal fun instrumentSerifTitleStyle(base: TextStyle): TextStyle = base.copy(
+    fontFamily = InstrumentSerif,
+    fontWeight = FontWeight.Normal,
+    fontSynthesis = FontSynthesis.None,
+    fontSize = base.fontSize * 1.3f,
+    lineHeight = base.lineHeight * 1.3f,
+)
 
 // Fallback palette for the IME panel "dynamic" scheme on pre-Android 12 devices.
 internal val DefaultLightColorScheme = lightColorScheme(

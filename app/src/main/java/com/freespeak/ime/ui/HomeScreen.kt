@@ -45,6 +45,7 @@ import com.freespeak.ime.data.UserSettings
 import com.freespeak.ime.engine.EngineRuntimeStatus
 import com.freespeak.ime.model.ManagedModelItem
 import com.freespeak.ime.ui.theme.NothingRed
+import com.freespeak.ime.ui.theme.instrumentSerifTitleStyle
 
 @Composable
 internal fun HomeScreen(
@@ -138,7 +139,7 @@ private fun ModelPanel(
         Spacer(Modifier.height(20.dp))
         Text(
             text = item?.manifest?.name ?: stringResource(R.string.pref_voice_model_none),
-            style = MaterialTheme.typography.headlineSmall,
+            style = instrumentSerifTitleStyle(MaterialTheme.typography.headlineSmall),
             color = if (item != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
