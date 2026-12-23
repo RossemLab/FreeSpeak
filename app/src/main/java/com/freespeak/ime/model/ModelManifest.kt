@@ -77,6 +77,18 @@ data class ModelManifest(
 
 val EngineType.isCanary: Boolean get() = this == EngineType.CANARY_ONNX || this == EngineType.CANARY_GGUF
 
+/** Relative latency estimate (1 = slowest), based on model architecture rather than device timings. */
+internal val ModelManifest.estimatedSpeedRating: Int
+    get() = when (id) {
+        "parakeet-tdt_ctc-110m-q4_k", "sense-voice-small-int8" -> 4
+        "canary-180m-flash-int8" -> 3
+        else -> when (engineType) {
+            EngineType.PARAKEET_GGUF, EngineType.FLUID_TDT -> 3
+            EngineType.FUN_ASR_ONNX, EngineType.QWEN3_ASR -> 2
+            EngineType.CANARY_ONNX, EngineType.CANARY_GGUF -> 1
+        }
+    }
+
 val ModelManifest.hasTranslation: Boolean get() = engineType.isCanary
 
 val ModelManifest.supportedLanguageCount: Int

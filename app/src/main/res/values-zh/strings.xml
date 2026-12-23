@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="model_estimated_speed">估计响应速度：%1$d 级，共 4 级</string>
     <!-- App & IME Identity -->
     <string name="app_name">FreeSpeak</string>
     <string name="ime_service_label">FreeSpeak 语音输入</string>

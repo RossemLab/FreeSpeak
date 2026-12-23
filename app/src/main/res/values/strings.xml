@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="model_estimated_speed">Estimated response speed: %1$d out of 4</string>
     <!-- App & IME Identity -->
     <string name="app_name">FreeSpeak</string>
     <string name="ime_service_label">FreeSpeak Voice Input</string>

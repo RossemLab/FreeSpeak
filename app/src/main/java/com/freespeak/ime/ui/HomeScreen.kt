@@ -147,6 +147,7 @@ private fun ModelPanel(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             val summary = item?.let(::modelSubtitleReadout).orEmpty()
+            if (item != null) ModelSpeedIndicator(item.manifest)
             Readout(summary, Modifier.weight(1f))
             if (item == null) {
                 IconAction(Icons.Outlined.Add, stringResource(R.string.nav_models), onOpenModels)

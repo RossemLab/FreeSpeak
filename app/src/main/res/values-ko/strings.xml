@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="model_estimated_speed">예상 응답 속도: 4단계 중 %1$d</string>
     <string name="app_name">FreeSpeak</string>
     <string name="ime_service_label">FreeSpeak 음성 입력</string>
     <string name="ime_subtype_voice">오프라인 다국어 음성</string>

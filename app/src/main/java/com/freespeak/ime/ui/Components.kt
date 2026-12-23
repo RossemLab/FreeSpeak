@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -56,6 +57,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,6 +69,7 @@ import com.freespeak.ime.model.BuiltinModelCatalog
 import com.freespeak.ime.model.ManagedModelItem
 import com.freespeak.ime.model.ModelInstallState
 import com.freespeak.ime.model.ModelManifest
+import com.freespeak.ime.model.estimatedSpeedRating
 import com.freespeak.ime.ui.theme.FreeSpeakType
 import com.freespeak.ime.ui.theme.NothingRed
 import com.freespeak.ime.ui.theme.instrumentSerifTitleStyle
@@ -302,6 +306,7 @@ internal fun ModelRow(
     DownloadListRow(
         title = title,
         readout = readout,
+        readoutPrefix = { ModelSpeedIndicator(item.manifest) },
         titleStyle = instrumentSerifTitleStyle(MaterialTheme.typography.bodyLarge).copy(
             textDecoration = if (strikeThroughTitle) TextDecoration.LineThrough else null,
         ),
@@ -389,6 +394,7 @@ internal fun DownloadListRow(
     titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     startPadding: Dp = 20.dp,
     leading: (@Composable () -> Unit)? = null,
+    readoutPrefix: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit,
     details: @Composable () -> Unit,
 ) {
@@ -399,7 +405,10 @@ internal fun DownloadListRow(
                 Text(title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (readout.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
-                    Readout(readout)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        readoutPrefix?.invoke()
+                        Readout(readout)
+                    }
                 }
             }
             Spacer(Modifier.width(4.dp))
@@ -412,6 +421,26 @@ internal fun DownloadListRow(
 /** Concise second-line model summary: size and runtime engine only. */
 internal fun modelSubtitleReadout(item: ManagedModelItem): String =
     listOfNotNull(modelSizeLabel(item), item.manifest.engineType.shortName).joinToString(" · ")
+
+@Composable
+internal fun ModelSpeedIndicator(manifest: ModelManifest) {
+    val rating = manifest.estimatedSpeedRating
+    val label = stringResource(R.string.model_estimated_speed, rating)
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.semantics { contentDescription = label }) {
+            repeat(4) { index ->
+                Icon(
+                    imageVector = Icons.Filled.Bolt,
+                    contentDescription = null,
+                    tint = if (index < rating) colors.onSurface else colors.outlineVariant,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
+        Readout("·", Modifier.padding(horizontal = 5.dp))
+    }
+}
 
 @Composable
 internal fun modelDescriptionText(manifest: ModelManifest): String {
@@ -472,7 +501,10 @@ internal fun ModelDetailSheet(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(4.dp))
-            Readout(modelSubtitleReadout(item))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ModelSpeedIndicator(manifest)
+                Readout(modelSubtitleReadout(item))
+            }
 
             if (description.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))

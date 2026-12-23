@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="model_estimated_speed">預估回應速度：%1$d 級，共 4 級</string>
     <string name="app_name">FreeSpeak</string>
     <string name="ime_service_label">FreeSpeak 語音輸入</string>
     <string name="ime_subtype_voice">多語言離線語音</string>
