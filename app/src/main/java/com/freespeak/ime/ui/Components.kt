@@ -109,7 +109,7 @@ internal fun PageTitle(text: String, modifier: Modifier = Modifier, accentDot: B
             else menuTitleStyle(FreeSpeakType.mono.display)
         Text(text = text, style = titleStyle, color = MaterialTheme.colorScheme.onBackground)
         if (accentDot) {
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(0.dp))
             Box(
                 Modifier
                     .padding(bottom = 9.dp)
