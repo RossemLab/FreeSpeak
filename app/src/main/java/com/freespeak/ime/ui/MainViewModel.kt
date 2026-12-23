@@ -64,6 +64,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { prefs.setItnEnabled(enabled) }
     }
 
+    fun setNumberedListsEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setNumberedListsEnabled(enabled) }
+    }
+
     fun setRemoveFillerWordsEnabled(enabled: Boolean) {
         viewModelScope.launch { prefs.setRemoveFillerWordsEnabled(enabled) }
     }

@@ -292,7 +292,7 @@ internal fun SettingsScreen(
             {
                 ValueRow(
                     title = stringResource(R.string.itn_title),
-                    value = stringResource(if (settings.itnEnabled) R.string.state_on else R.string.state_off),
+                    value = null,
                     onClick = { onNavigate(SettingsSubPage.TEXT_NORMALIZATION) },
                 )
             },

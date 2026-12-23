@@ -12,6 +12,7 @@ okhttp = "4.12.0"
 onnxruntime = "1.20.0"
 documentfile = "1.0.1"
 commonsCompress = "1.27.1"
+icu4j = "78.1"
 junit = "4.13.2"
 
 [libraries]
@@ -35,6 +36,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+icu4j = { group = "com.ibm.icu", name = "icu4j", version.ref = "icu4j" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

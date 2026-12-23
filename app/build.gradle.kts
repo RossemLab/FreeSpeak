@@ -88,6 +88,7 @@ dependencies {
     implementation(libs.onnxruntime.android)
     implementation("com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime:2.0.3@aar")
     implementation(libs.commons.compress)
+    implementation(libs.icu4j)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

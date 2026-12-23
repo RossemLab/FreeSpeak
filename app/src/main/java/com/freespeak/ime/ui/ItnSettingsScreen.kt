@@ -38,9 +38,16 @@ internal fun ItnSettingsScreen(settings: UserSettings, viewModel: MainViewModel,
     SubPageScaffold(stringResource(R.string.itn_title), onBack) { padding ->
         LazyColumn(Modifier.fillMaxWidth().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
             item(key = "settings") {
-                RowGroup(rows = listOf {
-                    SwitchRow(stringResource(R.string.itn_enable), settings.itnEnabled, onChange = viewModel::setItnEnabled)
-                })
+                RowGroup(rows = listOf(
+                    { SwitchRow(stringResource(R.string.itn_enable), settings.itnEnabled, onChange = viewModel::setItnEnabled) },
+                    {
+                        SwitchRow(
+                            stringResource(R.string.numbered_lists_enable),
+                            settings.numberedListsEnabled,
+                            onChange = viewModel::setNumberedListsEnabled,
+                        )
+                    },
+                ))
                 Text(
                     stringResource(R.string.itn_description),
                     Modifier.padding(horizontal = 20.dp, vertical = 12.dp),

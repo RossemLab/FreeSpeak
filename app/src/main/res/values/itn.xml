@@ -1,6 +1,7 @@
 <resources>
     <string name="itn_title">Number &amp; text formatting</string>
     <string name="itn_enable">Convert spoken numbers to digits</string>
+    <string name="numbered_lists_enable">Format numbered lists</string>
     <string name="itn_description">Automatically detects language and formats spoken numbers, percentages, dates, times, currency and units offline. English, Mandarin and Cantonese support is built in. Other supported packs download when selected under Models → Languages.</string>
     <string name="itn_chinese_pack" translatable="false">中文 · 粵語</string>
     <string name="itn_builtin">Built-in</string>

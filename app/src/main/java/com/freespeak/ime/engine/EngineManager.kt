@@ -12,8 +12,9 @@ import com.freespeak.ime.model.EngineType
 import com.freespeak.ime.model.ModelManifest
 import com.freespeak.ime.model.ModelRepository
 import com.freespeak.ime.text.DisfluencyFilter
-import com.freespeak.ime.text.NumberSpacing
+import com.freespeak.ime.text.NumberedListFormatter
 import com.freespeak.ime.text.OpenCcConverter
+import com.freespeak.ime.text.TranscriptionSpacing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -143,15 +144,26 @@ class EngineManager(
                         preferredLanguages = effectiveOptions.preferredLanguages,
                     )
                     val skipForNativeRumbleDigits = effectiveOptions.rumbleFormatting?.digits == true
-                    val text = if (effectiveOptions.itnEnabled && !skipForNativeRumbleDigits) {
-                        itnProcessor?.normalize(cleanedText, itnLanguage) ?: cleanedText
-                    } else cleanedText
-                    val converted = chineseConverter.convert(
-                        text, effectiveOptions.chineseOutputMode,
-                        outputLanguage,
-                        effectiveOptions.targetLanguage == "en",
-                    )
-                    result.copy(text = NumberSpacing.format(converted))
+                    val formatProse: (String) -> String = { prose ->
+                        val normalized = if (effectiveOptions.itnEnabled && !skipForNativeRumbleDigits) {
+                            itnProcessor?.normalize(prose, itnLanguage) ?: prose
+                        } else prose
+                        val converted = chineseConverter.convert(
+                            normalized, effectiveOptions.chineseOutputMode,
+                            outputLanguage,
+                            effectiveOptions.targetLanguage == "en",
+                        )
+                        TranscriptionSpacing.format(converted)
+                    }
+                    val text = if (effectiveOptions.numberedListsEnabled) {
+                        NumberedListFormatter.format(
+                            cleanedText,
+                            outputLanguage.takeUnless { it == "auto" } ?: itnLanguage,
+                            effectiveOptions.preferredLanguages,
+                            formatProse,
+                        )
+                    } else formatProse(cleanedText)
+                    result.copy(text = text)
                 }
                 if (res.isSuccess || res.exceptionOrNull() is AsrInputTooLongException) {
                     _status.value = EngineRuntimeStatus.Ready(manifest.id, manifest.name)
