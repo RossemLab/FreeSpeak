@@ -231,6 +231,13 @@ class AppPreferencesRepository(private val context: Context) {
         return added
     }
 
+    suspend fun setPreferredLanguage(langCode: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_PREFERRED_LANGUAGES] = setOf(langCode)
+            prefs[KEY_SELECTED_LANGUAGE] = langCode
+        }
+    }
+
     suspend fun setSelectedLanguage(language: String) {
         context.dataStore.edit { it[KEY_SELECTED_LANGUAGE] = language }
     }

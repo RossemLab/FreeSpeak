@@ -34,8 +34,12 @@
     <string name="onboarding_perm_grant">マイクを許可</string>
     <string name="onboarding_perm_granted">マイク権限が許可されています</string>
 
+    <string name="onboarding_language_title">よく話す言語を選択</string>
+    <string name="onboarding_language_desc">最もよく話す言語を1つ選んでください。最適なモデルを2つおすすめします。</string>
     <string name="onboarding_model_title">モデルの選択</string>
     <string name="onboarding_model_desc">軽量モデルをダウンロードするか、端末内のモデルを読み込みます。</string>
+    <string name="onboarding_pick_speed">スピード重視</string>
+    <string name="onboarding_pick_accuracy">精度重視</string>
     <string name="onboarding_import_local">ローカルファイルを読み込む</string>
 
     <string name="onboarding_ime_title">キーボードの有効化</string>

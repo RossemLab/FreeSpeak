@@ -36,8 +36,12 @@
     <string name="onboarding_perm_grant">开启麦克风权限</string>
     <string name="onboarding_perm_granted">已获得麦克风权限</string>
 
+    <string name="onboarding_language_title">选择常说的语言</string>
+    <string name="onboarding_language_desc">选一门你最常说的语言，我们会为你推荐两款最合适的模型。</string>
     <string name="onboarding_model_title">选择语音小模型</string>
     <string name="onboarding_model_desc">下载一款轻量离线模型，或直接导入手机中的本地模型文件。</string>
+    <string name="onboarding_pick_speed">速度之选</string>
+    <string name="onboarding_pick_accuracy">准确之选</string>
     <string name="onboarding_import_local">从本地导入文件</string>
 
     <string name="onboarding_ime_title">启用输入法</string>

@@ -36,8 +36,12 @@
     <string name="onboarding_perm_grant">Allow Microphone</string>
     <string name="onboarding_perm_granted">Microphone permission granted</string>
 
+    <string name="onboarding_language_title">Choose Your Language</string>
+    <string name="onboarding_language_desc">Pick the language you speak most often. We\'ll recommend two models tailored to it.</string>
     <string name="onboarding_model_title">Choose a Small Model</string>
     <string name="onboarding_model_desc">Download a compact model or import one from local storage. You can change or add models anytime.</string>
+    <string name="onboarding_pick_speed">SPEED PICK</string>
+    <string name="onboarding_pick_accuracy">ACCURACY PICK</string>
     <string name="onboarding_import_local">Import Local File</string>
 
     <string name="onboarding_ime_title">Enable Keyboard</string>

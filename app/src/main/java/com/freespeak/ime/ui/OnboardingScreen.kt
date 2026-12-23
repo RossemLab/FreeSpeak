@@ -2,6 +2,7 @@ package com.freespeak.ime.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,9 +33,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -50,15 +50,62 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.freespeak.ime.R
 import com.freespeak.ime.data.MirrorSource
 import com.freespeak.ime.data.UserSettings
+import com.freespeak.ime.model.LanguageFilter
 import com.freespeak.ime.model.ManagedModelItem
 import com.freespeak.ime.model.ModelInstallState
 import com.freespeak.ime.model.ModelManifest
+import com.freespeak.ime.model.estimatedSpeedRating
+import com.freespeak.ime.model.hasKnownLanguages
+import com.freespeak.ime.model.supportsAll
+import java.util.Locale
+
+internal data class OnboardingModelPicks(
+    val speedPick: ManagedModelItem?,
+    val accuracyPick: ManagedModelItem?,
+)
+
+internal fun onboardingLanguageCodes(
+    models: List<ManagedModelItem>,
+    systemCode: String,
+    uiLocale: Locale,
+): List<String> {
+    val all = LanguageFilter.availableLanguages(models.map { it.manifest })
+    val top = when {
+        systemCode in all -> systemCode
+        "en" in all -> "en"
+        else -> null
+    }
+    val rest = (if (top != null) all - top else all)
+        .sortedBy { localizedLanguageName(it, uiLocale) }
+    return listOfNotNull(top) + rest
+}
+
+internal fun pickOnboardingModels(
+    models: List<ManagedModelItem>,
+    languageCode: String,
+): OnboardingModelPicks {
+    val curated = models.filter { it.manifest.hasKnownLanguages }
+    val pool = curated.ifEmpty { models }
+    val matching = pool.filter { it.manifest.supportsAll(setOf(languageCode)) }
+    val candidates = matching.ifEmpty { pool }
+
+    val speedPick = candidates.minWithOrNull(
+        compareByDescending<ManagedModelItem> { it.manifest.estimatedSpeedRating }
+            .thenBy { it.manifest.sizeBytes }
+    )
+    val accuracyPick = candidates
+        .filter { it.manifest.id != speedPick?.manifest?.id }
+        .maxByOrNull { it.manifest.sizeBytes }
+    return OnboardingModelPicks(speedPick = speedPick, accuracyPick = accuracyPick)
+}
 
 @Composable
 fun OnboardingScreen(
@@ -66,6 +113,7 @@ fun OnboardingScreen(
     models: List<ManagedModelItem>,
     settings: UserSettings,
     onRequestMicPermission: () -> Unit,
+    onSelectLanguage: (String) -> Unit,
     onMirrorChange: (MirrorSource) -> Unit,
     onDownloadModel: (ModelManifest) -> Unit,
     onCancelDownload: (String) -> Unit,
@@ -76,7 +124,18 @@ fun OnboardingScreen(
     onFinishOnboarding: () -> Unit,
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
-    val totalSteps = 4
+    val totalSteps = 5
+    val uiLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val systemCode = remember { LanguageFilter.codeFor(Locale.getDefault()) }
+    val languageCodes = remember(models, systemCode, uiLocale) {
+        onboardingLanguageCodes(models, systemCode, uiLocale)
+    }
+    var selectedLanguage by rememberSaveable {
+        mutableStateOf(languageCodes.firstOrNull() ?: systemCode)
+    }
+    if (languageCodes.isNotEmpty() && selectedLanguage !in languageCodes) {
+        selectedLanguage = languageCodes.first()
+    }
 
     BackHandler(enabled = step > 0) {
         step--
@@ -133,8 +192,18 @@ fun OnboardingScreen(
                         granted = imeStatus.hasMicPermission,
                         onGrant = onRequestMicPermission,
                     )
-                    2 -> ModelStepContent(
+                    2 -> LanguageStepContent(
+                        codes = languageCodes,
+                        selectedCode = selectedLanguage,
+                        uiLocale = uiLocale,
+                        onSelect = { code ->
+                            selectedLanguage = code
+                            onSelectLanguage(code)
+                        },
+                    )
+                    3 -> ModelStepContent(
                         models = models,
+                        selectedLanguage = selectedLanguage,
                         settings = settings,
                         onMirrorChange = onMirrorChange,
                         onDownload = onDownloadModel,
@@ -142,7 +211,7 @@ fun OnboardingScreen(
                         onSelect = onSelectModel,
                         onImportLocal = onImportLocalFile,
                     )
-                    3 -> EnableImeStepContent(
+                    4 -> EnableImeStepContent(
                         isEnabled = imeStatus.isImeEnabled,
                         isSelected = imeStatus.isImeSelected,
                         onEnable = onOpenImeSettings,
@@ -169,6 +238,9 @@ fun OnboardingScreen(
 
                 Button(
                     onClick = {
+                        if (step == 2) {
+                            onSelectLanguage(selectedLanguage)
+                        }
                         if (step < totalSteps - 1) {
                             step++
                         } else {
@@ -306,10 +378,68 @@ private fun PermissionStepContent(
     }
 }
 
+@Composable
+private fun LanguageStepContent(
+    codes: List<String>,
+    selectedCode: String,
+    uiLocale: Locale,
+    onSelect: (String) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = stringResource(R.string.onboarding_language_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.onboarding_language_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(vertical = 4.dp),
+        ) {
+            items(codes, key = { it }) { code ->
+                val native = nativeLanguageName(code)
+                val localized = localizedLanguageName(code, uiLocale)
+                    .takeIf { !it.equals(native, ignoreCase = true) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = RowHeight)
+                        .clickable { onSelect(code) }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SelectDot(selected = code == selectedCode)
+                    Spacer(Modifier.width(16.dp))
+                    Text(
+                        text = native,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (localized != null) {
+                        Spacer(Modifier.width(12.dp))
+                        Readout(localized)
+                    }
+                }
+                HairlineDivider()
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModelStepContent(
     models: List<ManagedModelItem>,
+    selectedLanguage: String,
     settings: UserSettings,
     onMirrorChange: (MirrorSource) -> Unit,
     onDownload: (ModelManifest) -> Unit,
@@ -319,6 +449,13 @@ private fun ModelStepContent(
 ) {
     var detailModelId by remember { mutableStateOf<String?>(null) }
     val activeId = resolveActiveModelId(models, settings)
+    val picks = remember(models, selectedLanguage) {
+        pickOnboardingModels(models, selectedLanguage)
+    }
+    val recommended = listOfNotNull(
+        picks.speedPick?.let { R.string.onboarding_pick_speed to it },
+        picks.accuracyPick?.let { R.string.onboarding_pick_accuracy to it },
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
@@ -350,9 +487,13 @@ private fun ModelStepContent(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(vertical = 4.dp),
         ) {
-            items(models, key = { it.manifest.id }) { item ->
+            items(recommended, key = { (_, item) -> item.manifest.id }) { (labelRes, item) ->
                 val isActive = item.manifest.id == activeId && item.state is ModelInstallState.Installed
 
+                MonoLabel(
+                    text = stringResource(labelRes),
+                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                )
                 ModelRow(
                     item = item,
                     isActive = isActive,

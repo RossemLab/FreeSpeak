@@ -34,8 +34,12 @@
     <string name="onboarding_perm_grant">開啟咪高峰權限</string>
     <string name="onboarding_perm_granted">已取得咪高峰權限</string>
 
+    <string name="onboarding_language_title">選擇常說的語言</string>
+    <string name="onboarding_language_desc">揀一門你最常講嘅語言，我哋會為你推薦兩款最合適嘅模型。</string>
     <string name="onboarding_model_title">選擇語音小模型</string>
     <string name="onboarding_model_desc">下載一款輕量離線模型，或直接匯入手機中的本機模型檔案。</string>
+    <string name="onboarding_pick_speed">速度之選</string>
+    <string name="onboarding_pick_accuracy">準確之選</string>
     <string name="onboarding_import_local">從本機匯入檔案</string>
 
     <string name="onboarding_ime_title">啟用輸入法</string>

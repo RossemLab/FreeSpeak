@@ -209,6 +209,7 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
             models = models,
             settings = settings,
             onRequestMicPermission = requestMic,
+            onSelectLanguage = viewModel::setPreferredLanguage,
             onMirrorChange = viewModel::setMirrorSource,
             onDownloadModel = viewModel::downloadModel,
             onCancelDownload = viewModel::cancelDownload,

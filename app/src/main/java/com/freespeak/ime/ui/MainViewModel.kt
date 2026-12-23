@@ -261,6 +261,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setPreferredLanguage(code: String) {
+        viewModelScope.launch {
+            prefs.setPreferredLanguage(code)
+            app.itnPackRepository.enqueueInstall(code)
+        }
+    }
+
     fun togglePreferredLanguage(code: String) {
         viewModelScope.launch {
             val added = prefs.togglePreferredLanguage(code)
