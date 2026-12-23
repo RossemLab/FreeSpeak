@@ -103,9 +103,11 @@ internal fun Readout(text: String, modifier: Modifier = Modifier, color: Color =
 }
 
 @Composable
-internal fun PageTitle(text: String, modifier: Modifier = Modifier, accentDot: Boolean = false) {
+internal fun PageTitle(text: String, modifier: Modifier = Modifier, accentDot: Boolean = false, useInstrumentSerif: Boolean = false) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
-        Text(text = text, style = menuTitleStyle(FreeSpeakType.mono.display), color = MaterialTheme.colorScheme.onBackground)
+        val titleStyle = if (useInstrumentSerif) instrumentSerifTitleStyle(FreeSpeakType.mono.display)
+            else menuTitleStyle(FreeSpeakType.mono.display)
+        Text(text = text, style = titleStyle, color = MaterialTheme.colorScheme.onBackground)
         if (accentDot) {
             Spacer(Modifier.width(4.dp))
             Box(

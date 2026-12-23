@@ -120,6 +120,8 @@
     <string name="nav_models">モデル</string>
     <string name="nav_settings">設定</string>
     <string name="hub_optional_models">オプションモデル</string>
+    <string name="hub_for_your_languages">選択した言語に対応</string>
+    <string name="hub_missing_languages">一部の言語に非対応</string>
     <string name="model_detail_engine">推論エンジン</string>
     <string name="model_detail_size">モデルサイズ</string>
     <string name="model_detail_quantization">量子化精度</string>

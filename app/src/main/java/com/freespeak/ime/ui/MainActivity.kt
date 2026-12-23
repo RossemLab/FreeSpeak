@@ -271,7 +271,6 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                             onOpenModels = { tab = MainTab.MODELS },
                             onUnload = viewModel::unloadMemoryNow,
                             modelOptionHandlers = modelOptionHandlers,
-                            onNavigate = { subPage = it },
                         )
                         MainTab.MODELS -> ModelHubScreen(
                             models = models,

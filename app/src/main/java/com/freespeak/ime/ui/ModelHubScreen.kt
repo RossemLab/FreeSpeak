@@ -88,7 +88,7 @@ internal fun ModelHubScreen(
     val preferred = settings.preferredLanguages
 
     val (installed, available) = models.partition { it.state is ModelInstallState.Installed }
-    val optional = available.sortedBy { !it.manifest.supportsAll(preferred) }
+    val (matching, missingLanguages) = available.partition { it.manifest.supportsAll(preferred) }
 
     Column(
         Modifier
@@ -135,7 +135,8 @@ internal fun ModelHubScreen(
                 )
             }
             section("installed", R.string.hub_installed, installed, modelRow)
-            section("optional", R.string.hub_optional_models, optional, modelRow)
+            section("matching", R.string.hub_for_your_languages, matching, modelRow)
+            section("missing_languages", R.string.hub_missing_languages, missingLanguages, modelRow)
         }
     }
 

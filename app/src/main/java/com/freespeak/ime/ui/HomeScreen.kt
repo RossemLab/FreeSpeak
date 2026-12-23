@@ -60,7 +60,6 @@ internal fun HomeScreen(
     onOpenModels: () -> Unit,
     onUnload: () -> Unit,
     modelOptionHandlers: ModelOptionHandlers,
-    onNavigate: (SettingsSubPage) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -76,6 +75,7 @@ internal fun HomeScreen(
             stringResource(R.string.app_name),
             Modifier.padding(start = 4.dp, top = 28.dp, bottom = 12.dp),
             accentDot = true,
+            useInstrumentSerif = true,
         )
 
         if (!imeStatus.isFullyReady) {
@@ -86,15 +86,10 @@ internal fun HomeScreen(
 
         ModelPanel(activeModel, engineStatus, onOpenModels, onUnload)
 
-        val chineseRow: @Composable () -> Unit = {
-            ValueRow(
-                title = stringResource(R.string.chinese_output_title),
-                value = stringResource(settings.chineseOutputMode.titleRes()),
-                onClick = { onNavigate(SettingsSubPage.CHINESE_OUTPUT) },
-            )
-        }
         val optionRows = activeModel?.manifest?.let { modelOptionRows(it, settings, modelOptionHandlers) }.orEmpty()
-        RowGroup(horizontalPadding = 0.dp, rows = optionRows + chineseRow)
+        if (optionRows.isNotEmpty()) {
+            RowGroup(horizontalPadding = 0.dp, rows = optionRows)
+        }
 
         TestField()
         Spacer(Modifier.height(12.dp))

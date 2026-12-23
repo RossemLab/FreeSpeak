@@ -98,6 +98,8 @@
     <string name="nav_models">模型中心</string>
     <string name="nav_settings">設定</string>
     <string name="hub_optional_models">可選模型</string>
+    <string name="hub_for_your_languages">支援所需語言</string>
+    <string name="hub_missing_languages">缺少所需語言</string>
     <string name="model_detail_engine">推論引擎</string>
     <string name="model_detail_size">模型大小</string>
     <string name="model_detail_quantization">量化精度</string>

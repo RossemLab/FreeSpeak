@@ -233,6 +233,8 @@
     <string name="nav_models">模型中心</string>
     <string name="nav_settings">设置</string>
     <string name="hub_optional_models">可选模型</string>
+    <string name="hub_for_your_languages">支持所需语言</string>
+    <string name="hub_missing_languages">缺少所需语言</string>
     <string name="fluid_clean_mode">清理转写（去掉填充词和重复词）</string>
     <string name="rumble_digits">用阿拉伯数字写数值</string>
     <string name="rumble_filler">保留填充词（如「嗯」「呃」）</string>
