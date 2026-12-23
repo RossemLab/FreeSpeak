@@ -12,6 +12,7 @@ import com.freespeak.ime.model.EngineType
 import com.freespeak.ime.model.ModelManifest
 import com.freespeak.ime.model.ModelRepository
 import com.freespeak.ime.text.DisfluencyFilter
+import com.freespeak.ime.text.NumberSpacing
 import com.freespeak.ime.text.OpenCcConverter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,11 +146,12 @@ class EngineManager(
                     val text = if (effectiveOptions.itnEnabled && !skipForNativeRumbleDigits) {
                         itnProcessor?.normalize(cleanedText, itnLanguage) ?: cleanedText
                     } else cleanedText
-                    result.copy(text = chineseConverter.convert(
+                    val converted = chineseConverter.convert(
                         text, effectiveOptions.chineseOutputMode,
                         outputLanguage,
                         effectiveOptions.targetLanguage == "en",
-                    ))
+                    )
+                    result.copy(text = NumberSpacing.format(converted))
                 }
                 if (res.isSuccess || res.exceptionOrNull() is AsrInputTooLongException) {
                     _status.value = EngineRuntimeStatus.Ready(manifest.id, manifest.name)
