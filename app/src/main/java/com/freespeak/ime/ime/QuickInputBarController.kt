@@ -148,8 +148,8 @@ class QuickInputBarController(
         )
 
         val EMOJI_ITEMS: List<QuickInputItem> = listOf(
-            "🤮", "🥶", "🤯", "🥺", "🫡", "😎", "😔",
-            "🤗", "😤", "🤨", "😭", "🤩", "🫪", "🥳", "🥰", "👍", "😊",
+            "🤮", "🥶", "🤯", "🥺", "🫪", "🫡", "😎", "😔", "🤣", "😢", "😲",
+            "🤗", "😤", "🤨", "😡", "😭", "🤩", "🥳", "🥰", "👍", "😊",
         ).map { QuickInputItem.Single(it) }
 
         val NUMBER_MATH_ITEMS: List<QuickInputItem> = listOf(
